@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { DISCORD_URL, DOCS_URL, LICENSE_AGREEMENT_URL } from "../App";
+import { BUY_URL, DISCORD_URL, DOCS_URL, LICENSE_AGREEMENT_URL } from "../App";
 import { loginUrl, useMe } from "../auth";
 import { Icon } from "../ui";
 
@@ -29,21 +29,36 @@ export function Home() {
           talk to each other without leaving the game.
         </p>
         <div className="hero-actions">
-          {user ? (
-            <Link to="/account" className="btn btn-primary btn-lg">
-              <Icon name={licensed ? "download" : "user"} />
-              <span>{licensed ? "Go to downloads" : "Go to your account"}</span>
-            </Link>
+          {licensed ? (
+            <>
+              <Link to="/account" className="btn btn-primary btn-lg">
+                <Icon name="download" />
+                <span>Go to downloads</span>
+              </Link>
+              <a href={DOCS_URL} className="btn btn-ghost btn-lg" target="_blank" rel="noreferrer">
+                <Icon name="book" />
+                <span>Read the docs</span>
+              </a>
+            </>
           ) : (
-            <a href={loginUrl()} className="btn btn-primary btn-lg">
-              <Icon name="discord" />
-              <span>Sign in with Discord</span>
-            </a>
+            <>
+              <a href={BUY_URL} className="btn btn-primary btn-lg" target="_blank" rel="noreferrer">
+                <Icon name="cart" />
+                <span>Buy on Parcel</span>
+              </a>
+              {user ? (
+                <Link to="/account" className="btn btn-ghost btn-lg">
+                  <Icon name="user" />
+                  <span>Go to your account</span>
+                </Link>
+              ) : (
+                <a href={loginUrl()} className="btn btn-ghost btn-lg">
+                  <Icon name="discord" />
+                  <span>Sign in with Discord</span>
+                </a>
+              )}
+            </>
           )}
-          <a href={DOCS_URL} className="btn btn-ghost btn-lg" target="_blank" rel="noreferrer">
-            <Icon name="book" />
-            <span>Read the docs</span>
-          </a>
         </div>
         <Tour />
       </section>
@@ -84,13 +99,13 @@ export function Home() {
             199 <small>Robux</small>
           </p>
           <p>
-            Purchasing is paused while we move off Parcel. If you already bought Orbit there, sign in and
-            claim your licence. You won't pay twice.
+            Orbit is sold on Parcel. Once you have bought it, sign in here to claim your licence and
+            download your build.
           </p>
-          <button className="btn btn-primary" disabled>
+          <a href={BUY_URL} className="btn btn-primary" target="_blank" rel="noreferrer">
             <Icon name="cart" />
-            <span>Purchasing paused</span>
-          </button>
+            <span>Buy on Parcel</span>
+          </a>
           <p className="fineprint">
             Use is governed by the{" "}
             <a href={LICENSE_AGREEMENT_URL} target="_blank" rel="noreferrer">
@@ -104,8 +119,14 @@ export function Home() {
           <ol className="steps">
             <li>
               <span>
+                <strong>Buy Orbit on Parcel</strong>
+                Use the Roblox account that owns your game, or the group it belongs to. The licence is tied to it.
+              </span>
+            </li>
+            <li>
+              <span>
                 <strong>Sign in with Discord</strong>
-                We find your Roblox account through Bloxlink. Not verified yet?{" "}
+                We find that Roblox account through Bloxlink. Not verified yet?{" "}
                 <a href={DISCORD_URL} target="_blank" rel="noreferrer">
                   Join our Discord
                 </a>{" "}
@@ -114,8 +135,8 @@ export function Home() {
             </li>
             <li>
               <span>
-                <strong>Get your licence</strong>
-                Claim your Parcel purchase from your account page. Each licence belongs to one Roblox account.
+                <strong>Claim your licence</strong>
+                On your account page, press “I bought Orbit on Parcel”. We check the purchase with Parcel.
               </span>
             </li>
             <li>

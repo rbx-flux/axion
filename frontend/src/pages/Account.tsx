@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { DISCORD_URL } from "../App";
+import { BUY_URL, DISCORD_URL } from "../App";
 import { api, type License, type Release, type User } from "../api";
 import { useMe } from "../auth";
 import { ActionMessage, Badge, Button, Empty, Icon, Mono, Spinner, Time, formatBytes, useAction } from "../ui";
@@ -181,27 +181,32 @@ function LicenseCard({ license, linked, parcelEnabled, refresh }: { license: Lic
         </dl>
       ) : (
         <p className="muted">
-          This Roblox account does not hold an Orbit licence. Purchasing is paused at the moment.
-          {parcelEnabled && " Bought Orbit on Parcel before? Claim it below."}
+          This Roblox account does not hold an Orbit licence yet. Orbit is sold on Parcel.
+          {parcelEnabled && " Buy it with this Roblox account, then come back and claim it."}
         </p>
       )}
-      {license === null && parcelEnabled && (
+      {license === null && (
         <div className="actions">
-          <Button
-            variant="primary"
-            icon="key"
-            busy={busy}
-            disabled={!linked}
-            title={linked ? undefined : "Link your Roblox account first"}
-            onClick={() => void run(async () => {
-              const r = await api.post<{ owned?: boolean; alreadyLicensed?: boolean }>("/api/me/parcel");
-              await refresh();
-              if (r.alreadyLicensed) return "You already hold a licence.";
-              return r.owned ? "Parcel confirms your purchase — licence issued." : "Parcel has no purchase for this Roblox account.";
-            })}
-          >
-            I bought Orbit on Parcel
-          </Button>
+          <a href={BUY_URL} className="btn btn-primary" target="_blank" rel="noreferrer">
+            <Icon name="cart" />
+            <span>Buy on Parcel</span>
+          </a>
+          {parcelEnabled && (
+            <Button
+              icon="key"
+              busy={busy}
+              disabled={!linked}
+              title={linked ? undefined : "Link your Roblox account first"}
+              onClick={() => void run(async () => {
+                const r = await api.post<{ owned?: boolean; alreadyLicensed?: boolean }>("/api/me/parcel");
+                await refresh();
+                if (r.alreadyLicensed) return "You already hold a licence.";
+                return r.owned ? "Parcel confirms your purchase — licence issued." : "Parcel has no purchase for this Roblox account.";
+              })}
+            >
+              I bought Orbit on Parcel
+            </Button>
+          )}
         </div>
       )}
       <ActionMessage message={message} onClose={() => setMessage(null)} />
@@ -248,7 +253,7 @@ function DangerZone() {
 export function sourceLabel(source: string): string {
   switch (source) {
     case "parcel":
-      return "migrated from Parcel";
+      return "bought on Parcel";
     case "admin":
       return "issued by an admin";
     case "moderator":

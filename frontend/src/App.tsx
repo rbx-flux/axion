@@ -16,6 +16,8 @@ import { Icon, Mark, Spinner } from "./ui";
 export const DOCS_URL = "https://docs.orbitroblox.xyz";
 export const LICENSE_AGREEMENT_URL = "https://docs.orbitroblox.xyz/license-agreement";
 export const DISCORD_URL = "/discord";
+// The Parcel listing; the target lives in frontend/public/_redirects.
+export const BUY_URL = "/buy";
 export const GITHUB_URL = "/github";
 
 export function App() {

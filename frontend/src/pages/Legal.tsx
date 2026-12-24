@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { LICENSE_AGREEMENT_URL } from "../App";
 import { Icon } from "../ui";
 
-const UPDATED = "21 September 2026";
+const UPDATED = "24 December 2026";
 const OPERATOR = "Flux Studio";
 
 function Placeholder({ what }: { what: string }) {
@@ -82,7 +82,7 @@ export function Terms() {
         account the build was issued to, and we may suspend or revoke that licence.
       </p>
       <p>
-        Purchasing through the Site is currently unavailable. Licences bought previously through
+        Orbit is sold through Parcel, not through the Site. Licences bought on
         Parcel can be claimed by signing in and confirming ownership; we rely on Parcel's answer and
         are not responsible for its accuracy.
       </p>
