@@ -14,7 +14,6 @@ export function Files() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Releases</h1>
         </div>
         <Button icon="refresh" onClick={() => void reload()} busy={loading}>

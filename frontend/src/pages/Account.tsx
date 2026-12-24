@@ -20,7 +20,6 @@ export function Account() {
         <div className="identity">
           {user.avatar ? <img src={user.avatar} alt="" width={48} height={48} className="avatar" /> : <span className="avatar avatar-blank"><Icon name="user" size={22} /></span>}
           <div>
-            <p className="eyebrow">Account</p>
             <h1>{user.username}</h1>
             <p className="muted small">
               Discord <Mono>{user.discordId}</Mono> · member since <Time at={user.createdAt} exact />

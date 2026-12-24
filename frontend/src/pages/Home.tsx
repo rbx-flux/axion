@@ -1,7 +1,19 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { DISCORD_URL, DOCS_URL, LICENSE_AGREEMENT_URL } from "../App";
 import { loginUrl, useMe } from "../auth";
-import { Icon, Mark } from "../ui";
+import { Icon } from "../ui";
+
+// Captured in Studio with sample data (1100 x 660). `top` is where the page's
+// button sits in the pictured sidebar, in percent of the height.
+const PAGES = [
+  { id: "dashboard", label: "Dashboard", top: 28.3, text: "Who is here, how long the server has been up and whether it is healthy." },
+  { id: "players", label: "Players", top: 35.9, text: "Everyone in the server. Open a player to warn, kick, ban or spectate them." },
+  { id: "server", label: "Server", top: 43.4, text: "Announce something, limit who can join, or shut the server down." },
+  { id: "network", label: "Network", top: 50.9, text: "Every running server of your game, with a button to join it." },
+  { id: "cases", label: "Cases", top: 64.6, text: "Each ban, kick and warning opens a case your staff can discuss, resolve or void." },
+  { id: "staff-chat", label: "Staff Chat", top: 72, text: "One conversation for your staff, whichever server they are in." },
+] as const;
 
 export function Home() {
   const { me } = useMe();
@@ -11,60 +23,73 @@ export function Home() {
   return (
     <div className="home">
       <section className="hero">
-        <p className="eyebrow">
-          <Mark size={14} /> flux studio
-        </p>
-        <h1>
-          Orbit.
-          <br />
-          <span className="dim">Simple yet elegant.</span>
-        </h1>
+        <h1>Run every server from one panel</h1>
         <p className="lede">
-          One licence per Roblox account, one build per licence. Sign in with Discord, and your
-          copy of Orbit is built for you with your own key inside.
+          Orbit is an admin panel for Roblox games. Your staff moderate players, work through cases and
+          talk to each other without leaving the game.
         </p>
         <div className="hero-actions">
-          {licensed ? (
-            <Link to="/account" className="btn btn-primary">
-              <Icon name="download" />
-              <span>Go to downloads</span>
-            </Link>
-          ) : user ? (
-            <Link to="/account" className="btn btn-primary">
-              <Icon name="user" />
-              <span>Your account</span>
+          {user ? (
+            <Link to="/account" className="btn btn-primary btn-lg">
+              <Icon name={licensed ? "download" : "user"} />
+              <span>{licensed ? "Go to downloads" : "Go to your account"}</span>
             </Link>
           ) : (
-            <a href={loginUrl()} className="btn btn-primary">
+            <a href={loginUrl()} className="btn btn-primary btn-lg">
               <Icon name="discord" />
               <span>Sign in with Discord</span>
             </a>
           )}
-          <a href={DOCS_URL} className="btn btn-ghost" target="_blank" rel="noreferrer">
+          <a href={DOCS_URL} className="btn btn-ghost btn-lg" target="_blank" rel="noreferrer">
             <Icon name="book" />
             <span>Read the docs</span>
           </a>
         </div>
+        <Tour />
       </section>
 
-      <section className="grid-2">
-        <div className="card card-buy" aria-labelledby="buy-h">
-          <div className="card-head">
-            <h2 id="buy-h">Get Orbit</h2>
-            <span className="price">
-              <span className="robux" aria-hidden="true">
-                R$
-              </span>
-              <span className="sr-only">Robux</span> 199
-            </span>
-          </div>
-          <p className="muted">
-            Purchasing is paused while we move off Parcel. If you already bought Orbit there, sign in
-            and claim your licence from your account page — nothing to pay twice.
+      <section className="split" aria-labelledby="cmd-h">
+        <div>
+          <h2 id="cmd-h">Or skip the panel and type</h2>
+          <p>
+            Press <kbd>;</kbd> anywhere in the game to open the command bar. It suggests commands and
+            players as you type, and follows the same permissions as the panel.
           </p>
-          <button className="btn btn-primary" disabled aria-disabled="true" title="Purchasing is currently unavailable">
+        </div>
+        <img src="/shots/command-bar.webp" width={640} height={220} loading="lazy" alt="The command bar with “ban” typed in, suggesting the ban and unban commands and their arguments." />
+      </section>
+
+      <section className="points" aria-labelledby="team-h">
+        <h2 id="team-h">Made for a team, not one admin</h2>
+        <dl>
+          <div>
+            <dt>Roles decide who can do what</dt>
+            <dd>Give each role its own permissions, from staff chat to bans. Assign them to people or to ranks in your Roblox group.</dd>
+          </div>
+          <div>
+            <dt>Actions leave a record</dt>
+            <dd>A ban, kick or warning becomes a numbered case with its reason, who issued it and the discussion that followed.</dd>
+          </div>
+          <div>
+            <dt>Add your own pages and commands</dt>
+            <dd>Moderation and networking are extensions themselves. Yours can add to the same panel and command bar.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="get" aria-label="Get Orbit">
+        <div>
+          <h2>Get Orbit</h2>
+          <p className="price">
+            199 <small>Robux</small>
+          </p>
+          <p>
+            Purchasing is paused while we move off Parcel. If you already bought Orbit there, sign in and
+            claim your licence. You won't pay twice.
+          </p>
+          <button className="btn btn-primary" disabled>
             <Icon name="cart" />
-            <span>Buy · unavailable</span>
+            <span>Purchasing paused</span>
           </button>
           <p className="fineprint">
             Use is governed by the{" "}
@@ -74,55 +99,74 @@ export function Home() {
             .
           </p>
         </div>
-
-        <div className="card" aria-labelledby="how-h">
-          <h2 id="how-h">How it works</h2>
+        <div>
+          <h2>How you get your copy</h2>
           <ol className="steps">
             <li>
               <span>
-                <strong>Sign in with Discord.</strong> We look up your Roblox account through Bloxlink, once.
+                <strong>Sign in with Discord</strong>
+                We find your Roblox account through Bloxlink. Not verified yet?{" "}
+                <a href={DISCORD_URL} target="_blank" rel="noreferrer">
+                  Join our Discord
+                </a>{" "}
+                first.
               </span>
             </li>
             <li>
               <span>
-                <strong>Your licence is checked.</strong> Bought on Parcel? Claim it. New here? Purchasing opens soon.
+                <strong>Get your licence</strong>
+                Claim your Parcel purchase from your account page. Each licence belongs to one Roblox account.
               </span>
             </li>
             <li>
               <span>
-                <strong>Download your build.</strong> Each download is compiled with a key that is yours alone.
+                <strong>Download your build</strong>
+                It is built for you with your own key inside, so keep the file to yourself.
               </span>
             </li>
           </ol>
         </div>
       </section>
+    </div>
+  );
+}
 
-      <section className="links-row">
-        <a href={DOCS_URL} target="_blank" rel="noreferrer" className="link-tile">
-          <Icon name="book" size={18} />
-          <span>
-            <strong>Documentation</strong>
-            <small>Setup guides and reference</small>
-          </span>
-          <Icon name="external" size={12} />
-        </a>
-        <a href={LICENSE_AGREEMENT_URL} target="_blank" rel="noreferrer" className="link-tile">
-          <Icon name="shield" size={18} />
-          <span>
-            <strong>License Agreement</strong>
-            <small>What you may and may not do</small>
-          </span>
-          <Icon name="external" size={12} />
-        </a>
-        <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="link-tile">
-          <Icon name="discord" size={18} />
-          <span>
-            <strong>Discord</strong>
-            <small>Support and verification</small>
-          </span>
-          <Icon name="external" size={12} />
-        </a>
-      </section>
+function Tour() {
+  const [active, setActive] = useState<(typeof PAGES)[number]>(PAGES[0]);
+  return (
+    <div className="tour">
+      <div className="tour-planet" aria-hidden="true">
+        <i />
+      </div>
+      <div className="tour-tabs" role="group" aria-label="Pages of the Orbit panel">
+        {PAGES.map((p) => (
+          <button key={p.id} aria-pressed={p === active} onClick={() => setActive(p)}>
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <div className="tour-frame">
+        {PAGES.map((p) => (
+          <img
+            key={p.id}
+            src={`/shots/${p.id}.webp`}
+            width={1100}
+            height={660}
+            className={p === active ? "active" : ""}
+            alt={p === active ? `The ${p.label} page of the Orbit panel` : ""}
+            aria-hidden={p !== active}
+          />
+        ))}
+        {PAGES.map((p) => (
+          <button key={p.id} className="tour-spot" style={{ top: `${p.top}%` }} aria-label={`Show ${p.label}`} aria-pressed={p === active} onClick={() => setActive(p)} />
+        ))}
+      </div>
+      <div className="tour-caption">
+        <p aria-live="polite">
+          <strong>{active.label}.</strong> {active.text}
+        </p>
+        <p className="tour-note">Real screenshots, sample data</p>
+      </div>
     </div>
   );
 }

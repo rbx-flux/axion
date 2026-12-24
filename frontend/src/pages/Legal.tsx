@@ -28,7 +28,6 @@ function Doc({ title, children }: { title: string; children: React.ReactNode }) 
         </p>
       </div>
       <header>
-        <p className="eyebrow">Legal</p>
         <h1>{title}</h1>
         <p className="muted small">
           Last updated {UPDATED} · operated by {OPERATOR}

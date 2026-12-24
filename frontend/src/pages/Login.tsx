@@ -16,7 +16,6 @@ export function Login() {
   return (
     <div className="narrow">
       <section className="card login">
-        <p className="eyebrow">Sign in</p>
         <h1>Welcome back</h1>
         <p className="muted">
           Orbit uses your Discord account. Your Roblox account is found through Bloxlink in our

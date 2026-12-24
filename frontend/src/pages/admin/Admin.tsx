@@ -1,4 +1,5 @@
-import { Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { Fragment } from "react";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Overview } from "../../api";
 import { Badge, Icon, Notice, Spinner, Time, useLoad, type IconName } from "../../ui";
 import { Alarms } from "./Alarms";
@@ -10,29 +11,34 @@ import { Settings } from "./Settings";
 import { Telemetry } from "./Telemetry";
 import { Users } from "./Users";
 
+// `group` starts a new heading in the sidebar.
 // `moderator` tabs are open to moderators; the rest are admin-only.
-const TABS: { to: string; label: string; icon: IconName; end?: boolean; moderator?: boolean }[] = [
-  { to: "/admin", label: "Overview", icon: "dashboard", end: true },
-  { to: "/admin/alarms", label: "Alarms", icon: "bell" },
+const TABS: { to: string; label: string; icon: IconName; group?: string; end?: boolean; moderator?: boolean }[] = [
+  { to: "/admin", label: "Overview", group: "Main", icon: "dashboard", end: true },
+  { to: "/admin/alarms", label: "Alarms", group: "Watch", icon: "bell" },
   { to: "/admin/diagnostics", label: "Diagnostics", icon: "bug" },
-  { to: "/admin/files", label: "Releases", icon: "upload" },
+  { to: "/admin/logs", label: "Logs", icon: "logs" },
+  { to: "/admin/telemetry", label: "Telemetry", icon: "activity" },
+  { to: "/admin/files", label: "Releases", group: "Product", icon: "upload" },
   { to: "/admin/licenses", label: "Licences", icon: "key", moderator: true },
   { to: "/admin/users", label: "Users", icon: "users" },
-  { to: "/admin/telemetry", label: "Telemetry", icon: "activity" },
-  { to: "/admin/logs", label: "Logs", icon: "logs" },
-  { to: "/admin/settings", label: "Settings", icon: "settings" },
+  { to: "/admin/settings", label: "Settings", group: "More", icon: "settings" },
 ];
 
 export function Admin({ admin }: { admin: boolean }) {
   if (!admin) return <ModeratorArea />;
   return (
     <div className="admin">
+      <Crumbs root="Admin" />
       <nav className="admin-nav" aria-label="Admin sections">
         {TABS.map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive ? "active" : "")}>
-            <Icon name={t.icon} />
-            <span>{t.label}</span>
-          </NavLink>
+          <Fragment key={t.to}>
+            {t.group && <span className="admin-nav-group">{t.group}</span>}
+            <NavLink to={t.to} end={t.end} className={({ isActive }) => (isActive ? "active" : "")}>
+              <Icon name={t.icon} />
+              <span>{t.label}</span>
+            </NavLink>
+          </Fragment>
         ))}
       </nav>
       <div className="admin-body">
@@ -58,6 +64,7 @@ export function Admin({ admin }: { admin: boolean }) {
 function ModeratorArea() {
   return (
     <div className="admin">
+      <Crumbs root="Moderation" />
       <nav className="admin-nav" aria-label="Moderation sections">
         {TABS.filter((t) => t.moderator).map((t) => (
           <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive ? "active" : "")}>
@@ -77,6 +84,23 @@ function ModeratorArea() {
   );
 }
 
+// "Admin / Alarms", like the panel's own breadcrumbs.
+function Crumbs({ root }: { root: string }) {
+  const { pathname } = useLocation();
+  const tab = TABS.find((t) => t.to === pathname.replace(/\/$/, ""));
+  return (
+    <p className="crumbs">
+      {root}
+      {tab && (
+        <>
+          {" / "}
+          <span>{tab.label}</span>
+        </>
+      )}
+    </p>
+  );
+}
+
 function OverviewPage() {
   const { data, error, loading } = useLoad(() => api.get<Overview>("/api/admin/overview"));
   if (loading && data === null) return <Spinner />;
@@ -91,7 +115,6 @@ function OverviewPage() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Overview</h1>
         </div>
         <p className="muted small">

@@ -20,7 +20,6 @@ export function Users() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Users</h1>
           <p className="muted small">Everyone who has signed in with Discord. Licences live on the Roblox id; a user without a Roblox link cannot download.</p>
         </div>

@@ -90,7 +90,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <p className="footer-brand">
-          <Mark size={16} /> Orbit · a flux studio product
+          <Mark size={16} /> Orbit, made by Flux Studio
         </p>
         <nav aria-label="Legal and links" className="footer-links">
           <Link to="/terms">Terms of Service</Link>

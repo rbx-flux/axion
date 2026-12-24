@@ -59,7 +59,6 @@ export function Diagnostics() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Diagnostics</h1>
           <p className="muted small">
             Sent from a game when staff press “Send Diagnostics” on the Orbit error popup. Resolved reports are dropped after the telemetry retention window.

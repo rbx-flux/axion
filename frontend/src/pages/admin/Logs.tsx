@@ -35,7 +35,6 @@ export function Logs() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Logs</h1>
           <p className="muted small">Info entries are dropped after 24 hours by the nightly job. Warnings and errors stay until resolved.</p>
         </div>

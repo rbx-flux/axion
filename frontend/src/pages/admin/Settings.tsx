@@ -37,7 +37,6 @@ export function Settings() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Settings</h1>
         </div>
       </header>

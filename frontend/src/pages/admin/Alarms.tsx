@@ -58,7 +58,6 @@ export function Alarms() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Alarms</h1>
         </div>
         <div className="actions">

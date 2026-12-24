@@ -59,7 +59,7 @@ wrangler.jsonc             Worker configuration (D1, R2, cron, assets)
 
 | Path | What |
 |---|---|
-| `/` | Landing: docs link, licence agreement, disabled "Buy · 199 R$" |
+| `/` | Landing: clickable panel tour (screenshots in `frontend/public/shots`), command bar, price (purchasing paused), how to get a copy |
 | `/login` | Discord sign-in (Roblox sign-in shown as WIP) |
 | `/account` | Roblox link status, licence, Parcel claim, downloads (plus tester builds for product testers), data-deletion request |
 | `/terms`, `/privacy` | Terms of Service and Privacy Policy (telemetry disclosed) |

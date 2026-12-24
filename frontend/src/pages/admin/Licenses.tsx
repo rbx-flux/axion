@@ -27,7 +27,6 @@ export function Licenses({ admin }: { admin: boolean }) {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">{admin ? "Admin" : "Moderation"}</p>
           <h1>Licences</h1>
           {data && (
             <p className="muted small">

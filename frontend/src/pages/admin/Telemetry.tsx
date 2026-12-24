@@ -21,7 +21,6 @@ export function Telemetry() {
     <>
       <header className="admin-head">
         <div>
-          <p className="eyebrow">Admin</p>
           <h1>Telemetry</h1>
           <p className="muted small">Builds report their game-owner id, key, universe id and version. Rows older than the retention window (Settings) are dropped nightly.</p>
         </div>
