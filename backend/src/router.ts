@@ -1,7 +1,8 @@
-// A small method + URLPattern router with three levels of access.
+// A small method + URLPattern router with a level of access per route.
 
 import { currentUser, isAdmin, isModerator } from "./lib/auth";
 import type { UserRow } from "./lib/db";
+import { pluginUser } from "./lib/plugin";
 import { HttpError, constantTimeEquals, fail, readInput, reply, type Input } from "./lib/http";
 
 export interface Context {
@@ -19,10 +20,11 @@ export type Handler = (c: Context) => Promise<Response>;
 
 // none     public
 // secret   Authorization: Bearer <API_SECRET> (script-facing endpoints)
+// plugin   Authorization: Bearer <token> from the Studio plugin's sign-in
 // session    a signed-in Discord user
 // moderator  a signed-in user on the moderator or admin list
 // admin      a signed-in user on the admin list
-export type Access = "none" | "secret" | "session" | "moderator" | "admin";
+export type Access = "none" | "secret" | "plugin" | "session" | "moderator" | "admin";
 
 interface Route {
   method: string;
@@ -69,6 +71,9 @@ export class Router {
     let user: UserRow | null = null;
     if (route.access === "secret") {
       if (!bearerAuthorized(request, env)) return fail(401, "unauthorized");
+    } else if (route.access === "plugin") {
+      user = await pluginUser(request, env);
+      if (user === null) return fail(401, "sign in again");
     } else if (route.access === "session" || route.access === "moderator" || route.access === "admin") {
       user = await currentUser(request, env);
       if (user === null) return fail(401, "sign in first");

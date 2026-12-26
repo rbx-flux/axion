@@ -184,6 +184,12 @@ export function Privacy() {
             <td>30 days</td>
           </tr>
           <tr>
+            <td>Studio plugin connections: a hashed access token, plugin version, when it was connected and last used</td>
+            <td>Created when you connect the plugin</td>
+            <td>Letting the plugin list and download your releases</td>
+            <td>Until you disconnect it, or 90 days without use</td>
+          </tr>
+          <tr>
             <td>Telemetry: game-owner Roblox id, licence key, Roblox universe id, Orbit version, time</td>
             <td>Sent by running Orbit builds</td>
             <td>Detecting misuse; knowing which versions run where</td>
@@ -249,7 +255,7 @@ export function Privacy() {
       <p>
         You can ask for a copy of your data, a correction, or deletion. The quickest route is the{" "}
         <em>Request data deletion</em> button on your <Link to="/account">account page</Link>, which
-        notifies an admin; deletion removes your account, sessions, licence, key, builds and
+        notifies an admin; deletion removes your account, sessions, plugin connections, licence, key, builds and
         telemetry. You may also contact us at <Placeholder what="contact email" /> and, if you are
         in the EU, complain to your supervisory authority (for Austria: the Datenschutzbehörde).
       </p>

@@ -19,6 +19,7 @@ backend/src/index.ts       the Worker entry: router + nightly cron
 backend/src/router.ts      method + URLPattern router with none/secret/session/admin access
 backend/src/routes/v1.ts   script-facing API (whitelist, telemetry, bearer-secret issue endpoints)
 backend/src/routes/account.ts  Discord sign-in, /api/me, Parcel claim, per-user download
+backend/src/routes/plugin.ts   the Studio plugin: device sign-in, releases, downloads
 backend/src/routes/admin.ts    everything under /api/admin
 backend/src/lib/           db queries, auth, integrations (Bloxlink, Parcel, nyxyl), rbxmx rewriting
 backend/migrations/        D1 schema (applied by `npm run dev` / `npm run deploy`)
@@ -62,6 +63,8 @@ wrangler.jsonc             Worker configuration (D1, R2, cron, assets)
 | `/` | Landing: clickable panel tour (screenshots in `frontend/public/shots`), command bar, price with a link to the Parcel listing, how to get a copy |
 | `/login` | Discord sign-in (Roblox sign-in shown as WIP) |
 | `/account` | Roblox link status, licence, Parcel claim, downloads (plus tester builds for product testers), data-deletion request |
+| `/plugin` | The Studio plugin: download and install steps |
+| `/link` | Approves a Studio plugin sign-in (`/link?code=BCDF-GHJK`) |
 | `/terms`, `/privacy` | Terms of Service and Privacy Policy (telemetry disclosed) |
 | `/admin` | Overview, Alarms, Diagnostics, Releases, Licences, Users, Telemetry, Logs, Settings |
 
@@ -94,6 +97,24 @@ unlicensed.
 Bearer endpoints need `Authorization: Bearer <API_SECRET>`. Parameters can be
 query-string or a JSON body (body wins). `gameId` is `game.GameId` (the
 universe id).
+
+## Studio plugin API
+
+The plugin's source is in the orbit repo (`plugin/`). Its `build.sh` writes
+`frontend/public/plugin/OrbitPlugin.rbxm` and `version.json` here; deploy the
+site to publish them. Installed plugins compare themselves to `version.json`
+and tell the user when a newer one is out.
+
+| Route | Auth | Purpose |
+|---|---|---|
+| `POST /api/plugin/device` | none | Starts a sign-in → `201 { deviceCode, userCode, verificationUrl, interval, expiresIn }`. The user approves `userCode` on `/link`. |
+| `POST /api/plugin/token` `{ deviceCode, version }` | none | Polled every `interval` seconds → `200 { token }` once, or `400` with `error` `authorization_pending`, `slow_down`, `access_denied` or `expired_token`. |
+| `GET /api/plugin/me` | token | The account, whether it is licensed, and the releases it may install. |
+| `GET /api/plugin/download/:fileId` | token | The user's own build, same as `/api/download/:fileId`. |
+| `POST /api/plugin/logout` | token | Deletes the token. |
+
+**token** is `Authorization: Bearer orbp_…`. Tokens are stored hashed, expire
+after 90 days without use, and can be disconnected on the account page.
 
 ## Local development
 

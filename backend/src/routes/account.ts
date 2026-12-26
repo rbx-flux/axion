@@ -183,47 +183,59 @@ export function registerAccount(router: Router): void {
 
   // DOWNLOAD -----------------------------------------------------------------
 
-  // The licensed user's own build of a published release: the key marker
-  // swapped for their key, then obfuscated. Built once per (release, key)
-  // and cached in R2. Tester-channel releases are only for product testers;
-  // to anyone else they do not exist.
-  router.get("/api/download/:fileId", "session", async ({ env, params, user }) => {
-    const u = user as UserRow;
-    if (u.roblox_id === null) throw new HttpError(409, "link your Roblox account first");
-    const file = await findFile(env.DB, params.fileId);
-    if (file === null || (file.published !== 1 && !isAdmin(u))) throw new HttpError(404, "no such file");
+  router.get("/api/download/:fileId", "session", ({ env, ctx, params, user }) =>
+    serveDownload(env, ctx, user as UserRow, params.fileId),
+  );
+}
 
-    let license = await findLicense(env.DB, u.roblox_id);
-    if (file.channel === "tester" && license?.tester !== 1 && !isAdmin(u)) throw new HttpError(404, "no such file");
-    if (license === null) throw new HttpError(403, "you are not licensed");
-    if (license.key === null) {
-      const key = await assignKey(env.DB, u.roblox_id);
-      license = { ...license, key, key_issued_at: now() };
-      await log(env.DB, "info", "key.issue", u.discord_id, `key issued to ${u.roblox_id} on first download`, {
-        robloxId: u.roblox_id,
-      });
-    }
-    const key = license.key as string;
+// The licensed user's own build of a published release: the key marker
+// swapped for their key, then obfuscated. Built once per (release, key)
+// and cached in R2. Tester-channel releases are only for product testers;
+// to anyone else they do not exist. `via` names the client in the log.
+export async function serveDownload(
+  env: Env,
+  ctx: ExecutionContext,
+  u: UserRow,
+  fileId: string,
+  via: string | null = null,
+): Promise<Response> {
+  if (u.roblox_id === null) throw new HttpError(409, "link your Roblox account first");
+  const file = await findFile(env.DB, fileId);
+  if (file === null || (file.published !== 1 && !isAdmin(u))) throw new HttpError(404, "no such file");
 
-    const cached = await findBuild(env.DB, file.id, u.roblox_id);
-    let object = cached !== null && cached.key === key ? await env.FILES.get(cached.r2_key) : null;
-    if (object === null) {
-      object = await build(env, file, license, key, u);
-    }
-
-    await log(env.DB, "info", "download", u.discord_id, `${u.roblox_id} downloaded ${file.name}${file.channel === "release" ? "" : ` (${file.channel} build)`}`, {
+  let license = await findLicense(env.DB, u.roblox_id);
+  if (file.channel === "tester" && license?.tester !== 1 && !isAdmin(u)) throw new HttpError(404, "no such file");
+  if (license === null) throw new HttpError(403, "you are not licensed");
+  if (license.key === null) {
+    const key = await assignKey(env.DB, u.roblox_id);
+    license = { ...license, key, key_issued_at: now() };
+    await log(env.DB, "info", "key.issue", u.discord_id, `key issued to ${u.roblox_id} on first download`, {
       robloxId: u.roblox_id,
-      fileId: file.id,
-      channel: file.channel,
     });
-    const filename = file.name.toLowerCase().endsWith(".rbxmx") ? file.name : `${file.name}.rbxmx`;
-    return new Response(object.body, {
-      headers: {
-        "content-type": "application/xml; charset=utf-8",
-        "content-disposition": `attachment; filename="${filename.replace(/[^\w.\- ]+/g, "_")}"`,
-        "cache-control": "private, no-store",
-      },
-    });
+  }
+  const key = license.key as string;
+
+  const cached = await findBuild(env.DB, file.id, u.roblox_id);
+  let object = cached !== null && cached.key === key ? await env.FILES.get(cached.r2_key) : null;
+  if (object === null) {
+    // Finish the build even if the client gives up waiting, so its retry is served from the cache.
+    const building = build(env, file, license, key, u);
+    ctx.waitUntil(building.catch(() => {}));
+    object = await building;
+  }
+
+  await log(env.DB, "info", "download", u.discord_id, `${u.roblox_id} downloaded ${file.name}${file.channel === "release" ? "" : ` (${file.channel} build)`}${via === null ? "" : ` with ${via}`}`, {
+    robloxId: u.roblox_id,
+    fileId: file.id,
+    channel: file.channel,
+  });
+  const filename = file.name.toLowerCase().endsWith(".rbxmx") ? file.name : `${file.name}.rbxmx`;
+  return new Response(object.body, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "content-disposition": `attachment; filename="${filename.replace(/[^\w.\- ]+/g, "_")}"`,
+      "cache-control": "private, no-store",
+    },
   });
 }
 

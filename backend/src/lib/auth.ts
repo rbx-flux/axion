@@ -86,7 +86,7 @@ export async function checkState(
 
 // Only same-origin paths; never an absolute URL somebody could redirect to.
 export function safeReturnTo(value: string | null | undefined): string {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return "/account";
+  if (typeof value !== "string" || !value.startsWith("/") || /^\/[\/\\]/.test(value)) return "/account";
   return value;
 }
 

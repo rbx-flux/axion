@@ -2,13 +2,14 @@
 //
 // .rbxmx is XML; every Script/LocalScript/ModuleScript carries its code in
 //   <ProtectedString name="Source">…</ProtectedString>
+// (<string name="Source"> when the file was built with Rojo)
 // either as a CDATA section or XML-escaped text. We pull each source out,
 // swap the key marker for the user's key, run it through the obfuscator and
 // write it back as CDATA. No XML parser is needed (or available) for that:
 // the element is distinctive enough for a regular expression, and everything
 // outside it is copied through untouched.
 
-const SOURCE_RE = /(<ProtectedString name="Source">)([\s\S]*?)(<\/ProtectedString>)/g;
+const SOURCE_RE = /(<(?:ProtectedString|string) name="Source">)([\s\S]*?)(<\/(?:ProtectedString|string)>)/g;
 const CDATA_RE = /<!\[CDATA\[([\s\S]*?)\]\]>/g;
 
 export function isRbxmx(xml: string): boolean {

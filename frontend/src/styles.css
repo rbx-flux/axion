@@ -824,6 +824,37 @@ kbd {
   font-weight: 600;
 }
 
+/* PLUGIN ------------------------------------------------------------------ */
+
+.plugin-page {
+  display: grid;
+  gap: 48px;
+}
+.plugin-page h1 {
+  margin-bottom: 12px;
+}
+.link-form {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.link-form .field {
+  width: 100%;
+}
+.link-form input {
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+.link-code {
+  padding: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--text-strong);
+  font: 600 1.7rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
 /* LOGIN ------------------------------------------------------------------- */
 
 .login {

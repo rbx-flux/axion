@@ -142,7 +142,8 @@ export function Home() {
             <li>
               <span>
                 <strong>Download your build</strong>
-                It is built for you with your own key inside, so keep the file to yourself.
+                It is built for you with your own key inside, so keep the file to yourself. The{" "}
+                <Link to="/plugin">Studio plugin</Link> can install and update it for you.
               </span>
             </li>
           </ol>

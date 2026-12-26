@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { BUY_URL, DISCORD_URL } from "../App";
-import { api, type License, type Release, type User } from "../api";
+import { api, type License, type Release, type Studio, type User } from "../api";
 import { useMe } from "../auth";
-import { ActionMessage, Badge, Button, Empty, Icon, Mono, Spinner, Time, formatBytes, useAction } from "../ui";
+import { ActionMessage, Badge, Button, Empty, Icon, Mono, Spinner, Time, formatBytes, useAction, useLoad } from "../ui";
 
 export function Account() {
   const { me, loading, refresh, logout } = useMe();
@@ -75,6 +75,8 @@ export function Account() {
           </p>
         </section>
       )}
+
+      <StudioCard />
 
       <DangerZone />
     </div>
@@ -208,6 +210,45 @@ function LicenseCard({ license, linked, parcelEnabled, refresh }: { license: Lic
             </Button>
           )}
         </div>
+      )}
+      <ActionMessage message={message} onClose={() => setMessage(null)} />
+    </section>
+  );
+}
+
+function StudioCard() {
+  const { data, reload } = useLoad(() => api.get<{ studios: Studio[] }>("/api/me/studios"));
+  const { busy, message, setMessage, run } = useAction();
+  const studios = data?.studios ?? [];
+  return (
+    <section className="card" aria-labelledby="stu-h">
+      <div className="card-head">
+        <h2 id="stu-h">Studio plugin</h2>
+        {studios.length > 0 && <Badge tone="ok">connected</Badge>}
+      </div>
+      {studios.length === 0 ? (
+        <p className="muted">
+          Install and update Orbit from inside Roblox Studio. <Link to="/plugin">Get the plugin</Link>
+        </p>
+      ) : (
+        <ul className="release-list">
+          {studios.map((s) => (
+            <li key={s.id} className="release">
+              <div>
+                <strong>Roblox Studio</strong>
+                <span className="muted small">
+                  {s.version && <>plugin <Mono>{s.version}</Mono> · </>}connected <Time at={s.createdAt} /> · last used <Time at={s.lastUsedAt} />
+                </span>
+              </div>
+              <Button icon="logout" busy={busy} onClick={() => void run(async () => {
+                await api.delete(`/api/me/studios/${s.id}`);
+                await reload();
+              }, "Studio disconnected.")}>
+                Disconnect
+              </Button>
+            </li>
+          ))}
+        </ul>
       )}
       <ActionMessage message={message} onClose={() => setMessage(null)} />
     </section>

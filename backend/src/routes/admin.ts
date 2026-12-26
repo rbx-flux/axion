@@ -576,6 +576,8 @@ export function registerAdmin(router: Router): void {
     const withLicense = parseBool(input.license) && target.roblox_id !== null;
     const statements = [
       env.DB.prepare("DELETE FROM sessions WHERE discord_id = ?1").bind(target.discord_id),
+      env.DB.prepare("DELETE FROM plugin_tokens WHERE discord_id = ?1").bind(target.discord_id),
+      env.DB.prepare("DELETE FROM plugin_devices WHERE discord_id = ?1").bind(target.discord_id),
       env.DB.prepare("DELETE FROM users WHERE discord_id = ?1").bind(target.discord_id),
       env.DB.prepare("UPDATE alarms SET cleared_at = ?1, cleared_by = ?2 WHERE kind = 'deletion_request' AND cleared_at IS NULL AND detail LIKE ?3")
         .bind(now(), actor(user), `%"discordId":"${target.discord_id}"%`),

@@ -72,8 +72,9 @@ export interface License {
   testerSince: number | null;
 }
 
-// release: production, for every licensee. tester: product testers only.
-export type Channel = "release" | "tester";
+// release: production, for every licensee. beta: public beta, also for every
+// licensee. tester: product testers only.
+export type Channel = "release" | "beta" | "tester";
 
 export interface Release {
   id: string;
@@ -87,6 +88,14 @@ export interface Release {
   uploadedAt: number;
   uploadedBy: string;
   builds?: number;
+}
+
+// A Studio plugin signed in to this account.
+export interface Studio {
+  id: number;
+  createdAt: number;
+  lastUsedAt: number;
+  version: string | null;
 }
 
 export interface Me {

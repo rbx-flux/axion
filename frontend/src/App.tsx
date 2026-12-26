@@ -8,8 +8,10 @@ import { loginUrl, useMe } from "./auth";
 import { Account } from "./pages/Account";
 import { Home } from "./pages/Home";
 import { Privacy, Terms } from "./pages/Legal";
+import { LinkStudio } from "./pages/LinkStudio";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
+import { Plugin } from "./pages/Plugin";
 import { Admin } from "./pages/admin/Admin";
 import { Icon, Mark, Spinner } from "./ui";
 
@@ -29,6 +31,8 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/link" element={<LinkStudio />} />
+          <Route path="/plugin" element={<Plugin />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/admin/*" element={<RequireAdmin />} />
@@ -59,6 +63,9 @@ function Header() {
           <span className="sr-only">Menu</span>
         </button>
         <nav id="nav" className={`nav ${open ? "open" : ""}`} aria-label="Primary">
+          <NavLink to="/plugin" className={({ isActive }) => (isActive ? "active" : "")}>
+            Plugin
+          </NavLink>
           <a href={DOCS_URL} target="_blank" rel="noreferrer">
             Docs <Icon name="external" size={12} />
           </a>

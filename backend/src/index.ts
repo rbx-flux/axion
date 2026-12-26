@@ -15,6 +15,9 @@
 //   POST /api/v1/keys/issue      { creatorId, rotate? }               Bearer secret
 //   GET  /api/v1/keys/mismatches [?creatorId=123]                     Bearer secret
 //
+// The Studio plugin (backend/src/routes/plugin.ts): device sign-in, releases
+// and downloads under /api/plugin.
+//
 // The site (backend/src/routes/account.ts, admin.ts): Discord sign-in,
 // /api/me, per-user downloads, and everything under /api/admin.
 //
@@ -23,14 +26,17 @@
 
 import { loadSettings, log } from "./lib/db";
 import { now } from "./lib/http";
+import { TOKEN_IDLE_TTL } from "./lib/plugin";
 import { registerAccount } from "./routes/account";
 import { registerAdmin } from "./routes/admin";
+import { registerPlugin } from "./routes/plugin";
 import { registerV1 } from "./routes/v1";
 import { Router } from "./router";
 
 const router = new Router();
 registerV1(router);
 registerAccount(router);
+registerPlugin(router);
 registerAdmin(router);
 
 export default {
@@ -54,6 +60,8 @@ export default {
       env.DB.prepare("DELETE FROM telemetry WHERE ts < ?1").bind(ts - days * 86400),
       env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?1").bind(ts),
       env.DB.prepare("DELETE FROM diagnostics WHERE resolved_at IS NOT NULL AND resolved_at < ?1").bind(ts - days * 86400),
+      env.DB.prepare("DELETE FROM plugin_devices WHERE expires_at < ?1").bind(ts),
+      env.DB.prepare("DELETE FROM plugin_tokens WHERE last_used_at < ?1").bind(ts - TOKEN_IDLE_TTL),
     ]);
     await log(
       env.DB,
