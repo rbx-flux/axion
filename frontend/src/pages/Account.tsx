@@ -228,7 +228,7 @@ function StudioCard() {
       </div>
       {studios.length === 0 ? (
         <p className="muted">
-          Install and update Orbit from inside Roblox Studio. <Link to="/plugin">Get the plugin</Link>
+          Install and update Orbit from inside Roblox Studio.
         </p>
       ) : (
         <ul className="release-list">
